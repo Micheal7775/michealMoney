@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Michael Money Tracker</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      margin: 20px;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 450px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #0072ff;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    input {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #0072ff;
+      color: white;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #005ec7;
+    }
+    .card {
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      background: #f1faff;
+      border: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card div {
+      font-size: 14px;
+    }
+    .edit-btn {
+      background: #ffc107;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #333;
+      font-weight: bold;
+    }
+    .edit-btn:hover {
+      background: #e0a800;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 15px;
+      }
+      input, button {
+        font-size: 14px;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>💰 Michael Money Tracker</h2>
+
+    <div class="form-group">
+      <input type="text" id="name" placeholder="Enter Name">
+      <input type="number" id="amount" placeholder="Enter Amount">
+      <button onclick="addAmount()">Add</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    let people = {}; // {name: {paid: x, balance: y}}
+
+    function addAmount() {
+      let name = document.getElementById("name").value.trim();
+      let amount = parseInt(document.getElementById("amount").value);
+
+      if (name === "" || isNaN(amount) || amount < 0) {
+        alert("Enter valid name and amount (>=0)!");
+        return;
+      }
+
+      if (!people[name]) {
+        people[name] = { paid: 0, balance: 1000 };
+      }
+
+      if (people[name].paid + amount > 1000) {
+        alert(name + " cannot pay more than 1000! Balance reset.");
+        people[name].paid = 1000;
+        people[name].balance = 0;
+      } else {
+        people[name].paid += amount;
+        people[name].balance = 1000 - people[name].paid;
+      }
+
+      updateUI();
+
+      document.getElementById("name").value = "";
+      document.getElementById("amount").value = "";
+    }
+
+    function updateUI() {
+      let listDiv = document.getElementById("list");
+      listDiv.innerHTML = "";
+
+      for (let person in people) {
+        let info = people[person];
+        listDiv.innerHTML += `
+          <div class="card">
+            <div>
+              <b>${person}</b><br>
+              Paid: ₹${info.paid} <br>
+              Balance: ₹${info.balance}
+            </div>
+            <button class="edit-btn" onclick="editPerson('${person}')">Edit</button>
+          </div>
+        `;
+      }
+    }
+
+    function editPerson(name) {
+      let newAmount = prompt("Enter new total paid for " + name, people[name].paid);
+
+      if (newAmount === null) return; // user cancel
+
+      newAmount = parseInt(newAmount);
+      if (isNaN(newAmount) || newAmount < 0) {
+        alert("Invalid amount!");
+        return;
+      }
+
+      if (newAmount > 1000) {
+        alert(name + " cannot pay more than 1000! Balance reset.");
+        people[name].paid = 1000;
+        people[name].balance = 0;
+      } else {
+        people[name].paid = newAmount;
+        people[name].balance = 1000 - newAmount;
+      }
+
+      updateUI();
+    }
+  </script>
+</body>
+</html>
